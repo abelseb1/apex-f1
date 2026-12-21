@@ -5,7 +5,7 @@ import { getCalendar } from "@/lib/api";
 
 export default async function RaceWeekendPage() {
   const calendar = await getCalendar();
-  const race = calendar.find((item) => item.status !== "completed") ?? calendar[0];
+  const race = calendar.find((item) => item.status !== "completed") ?? calendar.at(-1);
   if (!race) return <PageHeader title="Schedule unavailable" eyebrow="Please try again shortly" />;
 
   return (

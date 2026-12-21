@@ -7,9 +7,9 @@ export function CountdownTimer({ target }: { target: string }) {
   const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
-    setNow(Date.now());
+    const first = window.requestAnimationFrame(() => setNow(Date.now()));
     const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
+    return () => { window.cancelAnimationFrame(first); window.clearInterval(id); };
   }, []);
 
   const diff = now === null ? 0 : Math.max(0, targetTime - now);
@@ -22,7 +22,7 @@ export function CountdownTimer({ target }: { target: string }) {
     <div className="grid grid-cols-4 border-y border-white/[0.08]" aria-label="Countdown to next session">
       {[["D", days], ["H", hours], ["M", minutes], ["S", seconds]].map(([label, value]) => (
         <div key={label} className="border-r border-white/[0.08] p-3 text-center last:border-r-0">
-          <span className="block text-2xl font-black tabular-nums">{String(value).padStart(2, "0")}</span>
+          <span className="block text-2xl font-black tabular-nums">{now === null ? "--" : String(value).padStart(2, "0")}</span>
           <span className="text-[0.65rem] font-black text-white/38">{label}</span>
         </div>
       ))}

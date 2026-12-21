@@ -2,7 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, Radio, Timer, Trophy } from "lucide-react";
 import { CountdownTimer } from "@/components/CountdownTimer";
-import { TeamLogo } from "@/components/F1Visuals";
+import { hasArtwork } from "@/lib/ui/artwork";
+import { DriverPhoto } from "@/components/DriverPhoto";
+import { CarSilhouette, TeamLogo } from "@/components/F1Visuals";
 import { Panel } from "@/components/Panel";
 import { StandingsTable } from "@/components/StandingsTable";
 import { getCalendar, getConstructors, getDriverStandings, getDrivers, type Driver, type Standing } from "@/lib/api";
@@ -37,15 +39,8 @@ function PodiumCard({ row, driver, featured }: { row: Standing; driver?: Driver;
       style={{ borderTopColor: style.primary }}
     >
       <div className="relative aspect-[682/461] overflow-hidden bg-black">
-        {driver?.headshotUrl ? (
-          <Image
-            src={driver.headshotUrl}
-            alt={`${fullName}, ${team}`}
-            fill
-            sizes="(min-width: 1024px) 31vw, (min-width: 768px) 48vw, 100vw"
-            className="object-cover transition duration-500 group-hover:scale-[1.018]"
-            priority={row.position <= 3}
-          />
+        {driver ? (
+          <DriverPhoto driver={driver} sizes="(min-width: 1024px) 31vw, (min-width: 768px) 48vw, 100vw" priority={row.position <= 3} />
         ) : (
           <div className="speed-lines h-full w-full" style={{ backgroundColor: style.secondary }} />
         )}
@@ -75,6 +70,7 @@ export default async function DashboardPage() {
   ]);
 
   const upcoming = calendar.find((race) => race.status !== "completed");
+  const weekend = upcoming ?? calendar.at(-1);
   const nextSession = upcoming?.sessions.find((session) => session.status !== "completed");
   const driverByKey = new Map<string, Driver>();
   for (const driver of drivers) {
@@ -95,7 +91,7 @@ export default async function DashboardPage() {
         style={{ background: `linear-gradient(105deg, ${heroStyle.secondary} 0%, #111218 48%, #08090d 100%)` }}
       >
         <div className="speed-lines absolute inset-0 opacity-35" aria-hidden />
-        {leadTeam?.carImageUrl ? (
+        {leadTeam && hasArtwork(leadTeam.carImageUrl) ? (
           <div className="absolute inset-x-0 bottom-2 h-[44%] sm:inset-x-auto sm:bottom-8 sm:right-4 sm:h-[58%] sm:w-[58%] lg:right-8 lg:w-[62%]">
             <Image
               src={leadTeam.carImageUrl}
@@ -106,7 +102,11 @@ export default async function DashboardPage() {
               priority
             />
           </div>
-        ) : null}
+        ) : (
+          <div className="absolute inset-y-0 right-3 hidden w-[47%] lg:flex lg:items-center">
+            <CarSilhouette teamName={leadTeam?.name} className="w-full drop-shadow-2xl" />
+          </div>
+        )}
         <div className="relative z-10 flex min-h-[410px] max-w-2xl flex-col justify-between p-6 sm:p-8 lg:p-10">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -173,9 +173,9 @@ export default async function DashboardPage() {
         <Panel className="overflow-hidden">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="eyebrow">Up next</p>
-              <h2 className="mt-3 text-2xl font-black uppercase text-white">{upcoming?.raceName ?? "Next Grand Prix"}</h2>
-              <p className="mt-2 text-sm font-semibold text-white/48">{upcoming ? `${upcoming.circuit.name}, ${upcoming.circuit.country}` : "Schedule pending"}</p>
+              <p className="eyebrow">{upcoming ? "Up next" : weekend ? "Season finale" : "Race calendar"}</p>
+              <h2 className="mt-3 text-2xl font-black uppercase text-white">{weekend?.raceName ?? "Schedule pending"}</h2>
+              <p className="mt-2 text-sm font-semibold text-white/48">{weekend ? `${weekend.circuit.name}, ${weekend.circuit.country}` : "No race schedule available yet"}</p>
             </div>
             <CalendarDays className="h-6 w-6 shrink-0 text-apex" aria-hidden />
           </div>
@@ -190,8 +190,8 @@ export default async function DashboardPage() {
               <div className="mt-5"><CountdownTimer target={nextSession.startsAt} /></div>
             </>
           ) : null}
-          <Link href={upcoming ? `/calendar/${upcoming.id}` : "/calendar"} className="mt-6 inline-flex items-center gap-2 text-xs font-black uppercase text-white/62 hover:text-white">
-            Weekend schedule <ArrowUpRight className="h-4 w-4" aria-hidden />
+          <Link href={weekend ? `/calendar/${weekend.id}` : "/calendar"} className="mt-6 inline-flex items-center gap-2 text-xs font-black uppercase text-white/62 hover:text-white">
+            {upcoming ? "Weekend schedule" : weekend ? "View final weekend" : "View calendar"} <ArrowUpRight className="h-4 w-4" aria-hidden />
           </Link>
         </Panel>
       </div>
@@ -222,7 +222,7 @@ export default async function DashboardPage() {
                   <p className="text-right text-2xl font-black tabular-nums" style={{ color: style.primary }}>{team.points ?? 0}</p>
                 </div>
                 <div className="relative h-32 border-t border-white/[0.06] bg-black/25">
-                  {team.carImageUrl ? <Image src={team.carImageUrl} alt={`${team.name} Formula 1 car`} fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-contain p-3 transition duration-500 group-hover:scale-[1.04]" /> : null}
+                  {hasArtwork(team.carImageUrl) ? <Image src={team.carImageUrl} alt={`${team.name} Formula 1 car`} fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-contain p-3 transition duration-500 group-hover:scale-[1.04]" /> : <CarSilhouette teamName={team.name} className="h-full w-full p-2" />}
                 </div>
               </Link>
             );

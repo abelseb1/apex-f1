@@ -13,7 +13,8 @@ export default async function StandingsPage({ searchParams }: { searchParams: Pr
       <PageHeader title="Championship Standings" eyebrow={`${season} season`}>
         <form className="flex items-center gap-2">
           <label className="text-sm text-white/55" htmlFor="year">Year</label>
-          <input id="year" name="year" defaultValue={season} className="w-24 rounded-md border border-line bg-white/8 px-3 py-2 text-sm" />
+          <input id="year" type="number" min="1950" max={new Date().getUTCFullYear()} name="year" defaultValue={season} className="w-24 rounded-md border border-line bg-white/8 px-3 py-2 text-sm" />
+          <button className="rounded bg-apex px-4 py-2 text-sm font-black uppercase">Load</button>
         </form>
       </PageHeader>
       <div className="grid gap-4 xl:grid-cols-2">

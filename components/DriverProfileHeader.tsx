@@ -1,6 +1,6 @@
 import { DriverPhoto } from "./DriverPhoto";
 import type { Driver } from "@/lib/api";
-import { DriverPortrait, TeamLogo } from "./F1Visuals";
+import { TeamLogo } from "./F1Visuals";
 import { Panel } from "./Panel";
 
 export function DriverProfileHeader({ driver }: { driver: Driver }) {
@@ -9,17 +9,13 @@ export function DriverProfileHeader({ driver }: { driver: Driver }) {
   return (
     <Panel className="overflow-hidden">
       <div className="grid gap-6 lg:grid-cols-[minmax(280px,520px)_1fr] lg:items-center">
-        {driver.headshotUrl ? (
-          <div className="relative aspect-[682/461] overflow-hidden rounded-md border border-white/10 bg-black">
-            <DriverPhoto
-              driver={driver}
-              sizes="(min-width: 1024px) 520px, 100vw"
-              priority
-            />
-          </div>
-        ) : (
-          <DriverPortrait name={fullName} code={driver.code} teamName={driver.constructorName} className="h-36 w-24 shrink-0" />
-        )}
+        <div className="relative aspect-[682/461] overflow-hidden rounded-md border border-white/10 bg-black">
+          <DriverPhoto
+            driver={driver}
+            sizes="(min-width: 1024px) 520px, 100vw"
+            priority
+          />
+        </div>
         <div className="flex-1">
           <p className="flex items-center gap-2 text-sm font-bold uppercase text-white/50">
             <TeamLogo name={driver.constructorName} className="h-5 w-5" />

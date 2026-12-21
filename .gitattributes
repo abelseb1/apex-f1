@@ -4,3 +4,8 @@
 *.png binary
 *.webp binary
 *.jpg binary
+
+# Original code and SVGs work without the optional third-party artwork.
+/public/f1-assets export-ignore
+/public/og.png export-ignore
+/public/f1-logo.png export-ignore

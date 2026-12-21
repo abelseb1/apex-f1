@@ -15,7 +15,7 @@ export default async function QualifyingPage({ searchParams }: { searchParams: P
     <>
       <PageHeader title="Qualifying" eyebrow="Q1 / Q2 / Q3">
         <form className="flex flex-wrap items-center gap-2">
-          <input name="year" defaultValue={season} className="w-24 rounded border border-line bg-white/[0.06] px-3 py-2 text-sm" aria-label="Year" />
+          <input type="number" min="1950" max={new Date().getUTCFullYear()} name="year" defaultValue={season} className="w-24 rounded border border-line bg-white/[0.06] px-3 py-2 text-sm" aria-label="Year" />
           <select name="round" defaultValue={selectedRound} className="rounded border border-line bg-graphite px-3 py-2 text-sm" aria-label="Grand Prix">
             <option value="last">Latest Grand Prix</option>
             {calendar.map((race) => <option key={race.id} value={race.round}>{race.raceName}</option>)}

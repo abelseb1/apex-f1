@@ -1,3 +1,4 @@
+import { hasArtwork } from "@/lib/ui/artwork";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
@@ -10,26 +11,27 @@ export async function generateMetadata(): Promise<Metadata> {
   const protocol = requestHeaders.get("x-forwarded-proto")?.split(",")[0]
     ?? (host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https");
   const baseUrl = new URL(`${protocol}://${host}`);
-  const title = "F1 2026 | Race Centre";
-  const description = "A premium Formula 1 race centre for live timing, standings, sessions, drivers, and teams.";
+  const title = `Apex F1 | ${new Date().getUTCFullYear()} Race Centre`;
+  const image = hasArtwork("/og.png") ? new URL("/og.png", baseUrl) : undefined;
+  const description = "Follow Formula 1 standings, session timing, drivers and teams in this unofficial race centre.";
 
   return {
     metadataBase: baseUrl,
-    title: { default: title, template: "%s | F1 2026" },
+    title: { default: title, template: "%s | Apex F1" },
     description,
     openGraph: {
       type: "website",
       url: baseUrl,
-      siteName: "F1 2026 Race Centre",
+      siteName: "Apex F1 Race Centre",
       title,
       description,
-      images: [{ url: new URL("/og.png", baseUrl), width: 1792, height: 1024, alt: "2026 F1 Race Centre" }]
+      images: image ? [{ url: image, width: 1792, height: 1024, alt: "Apex F1 Race Centre" }] : undefined
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [new URL("/og.png", baseUrl)]
+      images: image ? [image] : undefined
     }
   };
 }

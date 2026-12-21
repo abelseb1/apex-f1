@@ -1,3 +1,4 @@
+import { hasArtwork } from "@/lib/ui/artwork";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -14,7 +15,7 @@ export default async function ConstructorsPage() {
 
   return (
     <>
-      <PageHeader title="F1 Teams 2026" eyebrow="Constructors championship">
+      <PageHeader title={`F1 Teams ${new Date().getUTCFullYear()}`} eyebrow="Constructors championship">
         <span className="data-chip">{constructors.length} teams</span>
       </PageHeader>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -39,8 +40,8 @@ export default async function ConstructorsPage() {
                   <span className="text-3xl font-black tabular-nums text-white/18">P{index + 1}</span>
                 </div>
                 <div className="relative z-10 mt-7 h-36">
-                  {team.carImageUrl ? (
-                    <Image src={team.carImageUrl} alt={`${team.name} 2026 car`} fill sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw" className="object-contain drop-shadow-[0_26px_24px_rgba(0,0,0,0.68)] transition duration-500 group-hover:scale-[1.045]" priority={index < 3} />
+                  {hasArtwork(team.carImageUrl) ? (
+                    <Image src={team.carImageUrl} alt={`${team.name} car`} fill sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw" className="object-contain drop-shadow-[0_26px_24px_rgba(0,0,0,0.68)] transition duration-500 group-hover:scale-[1.045]" priority={index < 3} />
                   ) : <CarSilhouette teamName={team.name} className="h-full w-full" />}
                 </div>
               </div>

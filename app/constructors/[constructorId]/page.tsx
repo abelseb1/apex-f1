@@ -1,3 +1,4 @@
+import { hasArtwork } from "@/lib/ui/artwork";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -25,12 +26,7 @@ function TeamDriverCard({ driver, team }: { driver: Driver; team: Constructor })
       style={{ background: `linear-gradient(135deg, ${style.secondary}, #08090d)` }}
     >
       <div className="relative aspect-[682/461]">
-        {driver.headshotUrl ? (
-          <DriverPhoto
-            driver={driver}
-            sizes="(min-width: 1024px) 45vw, 100vw"
-          />
-        ) : null}
+        <DriverPhoto driver={driver} sizes="(min-width: 1024px) 45vw, 100vw" />
         <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/35 to-transparent opacity-0 transition group-hover:opacity-100" />
       </div>
     </Link>
@@ -76,17 +72,17 @@ export default async function ConstructorProfilePage({ params }: { params: Promi
             <div className="flex items-center gap-3">
               <TeamLogo name={team.name} className="h-11 w-11" />
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.2em] text-white/50">2026 contender</p>
+                <p className="text-xs font-black uppercase tracking-[0.2em] text-white/50">{new Date().getUTCFullYear()} contender</p>
                 <h2 className="mt-1 text-2xl font-black uppercase text-white">{team.name}</h2>
               </div>
             </div>
             <span className="rounded-full border border-white/25 px-4 py-2 text-xs font-black uppercase text-white/70">{team.nationality}</span>
           </div>
           <div className="relative z-10 mx-auto mt-8 h-40 max-w-4xl">
-            {team.carImageUrl ? (
+            {hasArtwork(team.carImageUrl) ? (
               <Image
                 src={team.carImageUrl}
-                alt={`${team.name} 2026 car`}
+                alt={`${team.name} car`}
                 fill
                 sizes="(min-width: 1024px) 860px, 100vw"
                 className="object-contain drop-shadow-[0_32px_28px_rgba(0,0,0,0.7)]"
@@ -111,7 +107,7 @@ export default async function ConstructorProfilePage({ params }: { params: Promi
 
       <div className="grid gap-6 lg:grid-cols-[1fr_0.92fr]">
         <section>
-          <h3 className="mb-4 text-xl font-black uppercase">2026 Season</h3>
+          <h3 className="mb-4 text-xl font-black uppercase">{new Date().getUTCFullYear()} Season</h3>
           <div className="grid gap-x-10 sm:grid-cols-2">
             {seasonStats.map(([label, value]) => (
               <div key={label} className="border-b border-white/20 py-4">
