@@ -1,4 +1,5 @@
 const cooldowns = new Map<string, number>();
+export const userAgent = "Apex-F1/0.2.0 (+https://github.com/abelseb1/apex-f1)";
 
 export async function fetchJson(url: string, init: RequestInit = {}): Promise<unknown> {
   const origin = new URL(url).origin;
@@ -8,7 +9,7 @@ export async function fetchJson(url: string, init: RequestInit = {}): Promise<un
     ...init,
     cache: "no-store",
     signal: AbortSignal.timeout(12_000),
-    headers: { Accept: "application/json", ...init.headers }
+    headers: { Accept: "application/json", "User-Agent": userAgent, ...init.headers }
   });
   if (response.status === 429) {
     const retry = response.headers.get("Retry-After");

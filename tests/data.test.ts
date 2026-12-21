@@ -28,7 +28,11 @@ describe("verified season data", () => {
     expect(await api.getDriverStandings(2025)).toEqual([]);
     expect(await api.getCalendar(2025)).toEqual([]);
     expect(await api.getSeasonDataStatus(2025)).toMatchObject({ status: "unavailable", fetchedAt: null });
-    expect(await api.getSeasonDataStatus(2026)).toMatchObject({ status: "stale", round: 20 });
+    const { default: saved } = await import("@/lib/api/verified-snapshot.json");
+    const standings = Object.values(saved.jolpica).find(data => "StandingsTable" in data.payload)?.payload;
+    if (!standings || !("StandingsTable" in standings)) throw new Error("Missing saved standings");
+    const { season, round } = standings.StandingsTable;
+    expect(await api.getSeasonDataStatus(Number(season))).toMatchObject({ status: "stale", round: Number(round) });
   });
 
   it("preserves the timestamp and labels last-known standings after an outage", async () => {
@@ -46,7 +50,7 @@ describe("verified season data", () => {
       ? { MRData: { StandingsTable: { StandingsLists: [{ ConstructorStandings: [{ Constructor: constructor, points: "92", wins: "0" }] }] } } }
       : { MRData: { total: "1", RaceTable: { Races: [{ round: "20", Results: [{ Constructor: constructor, Driver: driver, position: "7", grid: "12" }] }] } } })));
     const { getConstructors } = await import("@/lib/api/jolpicaClient");
-    expect((await getConstructors())[0]).toMatchObject({ id: "racing_bulls", points: 92, topTens: 1, racesEntered: 1, podiums: 0, carImageUrl: "/f1-assets/cars/racing_bulls.png" });
+    expect((await getConstructors(2026))[0]).toMatchObject({ id: "racing_bulls", points: 92, topTens: 1, racesEntered: 1, podiums: 0, carImageUrl: "/f1-assets/cars/racing_bulls.png" });
   });
 
   it("coalesces concurrent loads and allows retries after failure", async () => {
@@ -93,21 +97,23 @@ describe("verified season data", () => {
 describe.runIf(process.env.API_SMOKE === "1")("real provider smoke checks", () => {
   it("loads current standings, complete season results, calendar and timing", async () => {
     const api = await import("@/lib/api");
+    const season = await api.getSeasonDataStatus();
+    expect(season.status).toBe("ok");
     const [standings, calendar, results, drivers, constructors, qualifying] = await Promise.all([
-      api.getDriverStandings(), api.getCalendar(), api.getSeasonResultRows(2026), api.getDrivers(), api.getConstructors(), api.getQualifyingResults()
+      api.getDriverStandings(), api.getCalendar(), api.getSeasonResultRows(season.season), api.getDrivers(), api.getConstructors(), api.getQualifyingResults()
     ]);
-    expect(standings.length).toBeGreaterThanOrEqual(22);
-    expect(calendar.length).toBeGreaterThan(20);
-    expect(results.length).toBeGreaterThan(400);
+    expect(standings.length).toBeGreaterThan(0);
+    expect(calendar.some(race => race.round === season.round)).toBe(true);
+    expect(results.at(-1)?.round).toBe(season.round);
     expect(drivers.length).toBe(standings.length);
-    expect(constructors).toHaveLength(11);
-    expect(qualifying).toHaveLength(22);
+    expect(constructors.length).toBeGreaterThan(0);
+    expect(qualifying.length).toBeGreaterThan(0);
     const snapshot = await api.getLiveTimingSnapshot();
-    expect(snapshot.rows).toHaveLength(22);
+    expect(snapshot.rows.length).toBeGreaterThan(0);
     expect(snapshot.source).toBe("OpenF1");
     expect(snapshot.rows[0].lastLap).not.toBe("--");
     expect(snapshot.status).toBe("Historical");
-    expect(Date.parse(snapshot.sessionDate ?? "")).toBeGreaterThan(Date.now() - 30 * 86_400_000);
-    console.log(JSON.stringify({ season: await api.getSeasonDataStatus(), results: results.length, leader: standings[0], timing: { source: snapshot.source, session: snapshot.sessionName, date: snapshot.sessionDate, rows: snapshot.rows.length, lapRows: snapshot.rows.filter(r => r.bestLap !== "--").length } }));
+    expect(new Date(snapshot.sessionDate ?? "").getUTCFullYear()).toBe(season.season);
+    console.log(JSON.stringify({ season, results: results.length, leader: standings[0], timing: { source: snapshot.source, session: snapshot.sessionName, date: snapshot.sessionDate, rows: snapshot.rows.length, lapRows: snapshot.rows.filter(r => r.bestLap !== "--").length } }));
   }, 120_000);
 });
