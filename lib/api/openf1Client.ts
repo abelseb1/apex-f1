@@ -1,5 +1,6 @@
 import { cached, cacheTtl } from "./cache";
 import { fetchJson } from "./http";
+import { formatLapTime, summarizeLaps } from "./openf1Laps";
 import verifiedSnapshot from "./verified-snapshot.json";
 import type { LiveTimingSnapshot } from "./types";
 
@@ -156,25 +157,6 @@ function latestByDriver(sourceRows: ProviderRecord[], score: (row: ProviderRecor
   return latest;
 }
 
-function bestLapByDriver(lapRows: ProviderRecord[]): Map<number, ProviderRecord> {
-  const best = new Map<number, ProviderRecord>();
-  const durations = new Map<number, number>();
-
-  for (const lap of lapRows) {
-    const driver = driverNumber(lap);
-    const duration = numberValue(lap.lap_duration);
-    if (driver === undefined || duration === undefined || duration <= 0) continue;
-
-    const existingDuration = durations.get(driver) ?? Number.POSITIVE_INFINITY;
-    if (duration < existingDuration) {
-      best.set(driver, lap);
-      durations.set(driver, duration);
-    }
-  }
-
-  return best;
-}
-
 function teamColour(value: unknown): string | undefined {
   const colour = stringValue(value);
   if (!colour) return undefined;
@@ -206,30 +188,11 @@ function driverInfoMap(driverRows: ProviderRecord[]): Map<number, DriverInfo> {
   return info;
 }
 
-function lapScore(row: ProviderRecord): number {
-  const lapNumber = numberValue(row.lap_number) ?? 0;
-  return (lapNumber * 1_000_000_000) + (timestamp(row) % 1_000_000_000);
-}
-
 function stintScore(row: ProviderRecord): number {
   const stintNumber = numberValue(row.stint_number) ?? 0;
   const lapStart = numberValue(row.lap_start) ?? 0;
   const lapEnd = numberValue(row.lap_end) ?? lapStart;
   return (stintNumber * 1000) + lapEnd + lapStart / 1000;
-}
-
-function formatDuration(value: unknown): string {
-  const duration = numberValue(value);
-  if (duration === undefined || duration <= 0) return "--";
-
-  const minutes = Math.floor(duration / 60);
-  const seconds = duration - minutes * 60;
-  return `${minutes}:${seconds.toFixed(3).padStart(6, "0")}`;
-}
-
-function formatSector(value: unknown): string | undefined {
-  const duration = numberValue(value);
-  return duration === undefined || duration <= 0 ? undefined : duration.toFixed(3);
 }
 
 function formatDelta(value: unknown, leaderText: string): string {
@@ -274,11 +237,11 @@ function pitStopCounts(pitRows: ProviderRecord[]): Map<number, number> {
   return stops;
 }
 
-function stintAge(stint: ProviderRecord | undefined, latestLap: ProviderRecord | undefined): number | undefined {
+function stintAge(stint: ProviderRecord | undefined, latestLapNumber?: number): number | undefined {
   if (!stint) return undefined;
 
   const start = numberValue(stint.lap_start);
-  const end = numberValue(stint.lap_end) ?? numberValue(latestLap?.lap_number);
+  const end = numberValue(stint.lap_end) ?? latestLapNumber;
   if (start === undefined || end === undefined) return undefined;
 
   return Math.max(0, Math.round(end - start + 1));
@@ -432,8 +395,7 @@ export async function getLiveTimingSnapshot(): Promise<LiveTimingSnapshot> {
 
       const latestPositions = latestByDriver(positionRows);
       const latestIntervals = latestByDriver(intervalRows);
-      const latestLaps = latestByDriver(lapRows.filter((lap) => (numberValue(lap.lap_duration) ?? 0) > 0), lapScore);
-      const bestLaps = bestLapByDriver(lapRows);
+      const lapSummaries = summarizeLaps(lapRows);
       const latestStints = latestByDriver(stintRows, stintScore);
       const driversByNumber = driverInfoMap(driverRows);
       const pitCounts = pitStopCounts(pitRows);
@@ -447,8 +409,7 @@ export async function getLiveTimingSnapshot(): Promise<LiveTimingSnapshot> {
           const positionNumber = numberValue(position.position) ?? 0;
           const driverInfo = driversByNumber.get(driver);
           const interval = latestIntervals.get(driver);
-          const latestLap = latestLaps.get(driver);
-          const bestLap = bestLaps.get(driver);
+          const laps = lapSummaries.get(driver);
           const stint = latestStints.get(driver);
           const isLeader = positionNumber === 1;
 
@@ -462,14 +423,14 @@ export async function getLiveTimingSnapshot(): Promise<LiveTimingSnapshot> {
             teamColour: driverInfo?.teamColour,
             gapToLeader: position.dsq ? "DSQ" : position.dns ? "DNS" : position.dnf ? "DNF" : isLeader ? "Leader" : formatDelta(scheduledStatus === "Historical" ? position.gap_to_leader : interval?.gap_to_leader, "Leader"),
             interval: isLeader || scheduledStatus === "Historical" ? "-" : formatDelta(interval?.interval, "-"),
-            lastLap: formatDuration(latestLap?.lap_duration),
-            bestLap: formatDuration(bestLap?.lap_duration),
-            sector1: formatSector(latestLap?.duration_sector_1),
-            sector2: formatSector(latestLap?.duration_sector_2),
-            sector3: formatSector(latestLap?.duration_sector_3),
+            lastLap: formatLapTime(laps?.latest.duration),
+            bestLap: formatLapTime(laps?.fastest.duration),
+            sector1: laps?.latest.sectors[0]?.toFixed(3),
+            sector2: laps?.latest.sectors[1]?.toFixed(3),
+            sector3: laps?.latest.sectors[2]?.toFixed(3),
             pitStops: pitRows.length ? pitCounts.get(driver) ?? 0 : undefined,
             tyreCompound: stringValue(stint?.compound),
-            stintAge: stintAge(stint, latestLap),
+            stintAge: stintAge(stint, laps?.latest.lapNumber),
             drs: undefined
           };
         });
