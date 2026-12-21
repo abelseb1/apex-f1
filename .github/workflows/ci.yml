@@ -22,6 +22,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: node examples/laps.mjs
       - run: npm test
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm run build

@@ -1,9 +1,13 @@
 # Security
 
-- Store local secrets only in `.env.local`; store production secrets in Vercel environment variables. Never commit keys, tokens, passwords, or populated `.env` files.
-- `.env.example` contains only public endpoint defaults and empty credential placeholders.
-- Rotate any credential previously pasted into chat or otherwise exposed before reusing it.
-- No OpenAI API key is required. The app reads optional OpenF1 and news provider credentials only on the server.
-- Do not publish secrets in issue reports, screenshots, or function logs. If reporting a vulnerability, use the repository owner's private reporting channel when configured.
-- The source snapshot excludes the original repository's Git history, deployment bundles, and runtime caches. A pattern scan cannot guarantee that every possible secret is absent; review staged files before publishing.
-- Keep dependencies updated and review provider terms and asset permissions before public release.
+## Report a vulnerability privately
+
+Check the [Security tab](https://github.com/abelseb1/apex-f1/security) for **Report a vulnerability**. If the button is available, include the affected route and version, the potential impact and a minimal example with dummy values. If it is unavailable and you have no private contact for the maintainer, open a general issue asking for a private reporting channel. Keep vulnerability details out of public issues and pull requests.
+
+If one of your credentials was exposed, revoke or rotate it at the provider immediately. Replace it in affected deployments and local environments. Removing it from a post or commit alone leaves the old credential active.
+
+## Protect provider credentials
+
+- Store optional OpenF1 and news credentials in `.env.local` for development and in Vercel environment variables for deployments. The app needs no OpenAI key.
+- Read credentials only on the server. Keep `.env.example` limited to public endpoints and empty placeholders.
+- Review staged files, screenshots and logs for secrets before sharing them. Omit authorization headers, cookies, private URLs and populated environment files.

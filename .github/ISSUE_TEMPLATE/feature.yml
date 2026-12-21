@@ -1,0 +1,24 @@
+name: Feature request
+description: Propose an improvement for fans, contributors or developers using the data.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Explain who would use this and where they get stuck today.
+      placeholder: While following a race, I lose track of my driver's lap times when the running order changes.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a successful change look like?
+      description: Give a concrete example of what you would see or be able to do.
+      placeholder: I could pin one driver and see their latest lap even after a pit stop changes their position.
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Data requirements or other constraints
+      description: If the feature needs new data, link to public provider documentation and describe what should happen when that data is unavailable. Omit access tokens and private links.

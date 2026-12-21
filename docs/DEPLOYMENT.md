@@ -15,9 +15,7 @@ npm ci
 npm run dev
 ```
 
-The original prepared standalone checkout uses the local branch `codex/vercel-ready`, tracking `origin/main`. From that checkout, commit changes and use `git push origin HEAD:main`. Fresh clones use `main` and can use `git push`. Authenticate through Git Credential Manager or GitHub Desktop; never put a token in the remote URL. Use your own Git author identity and a GitHub no-reply email when keeping your personal email private.
-
-GitHub Desktop can also clone this repository or add the prepared `apex-f1-vercel` folder. Do not select the original hosted checkout. A ZIP export contains source files, not Git history; cloning is the preferred way to make future updates. For your own independent deployment, fork this repository first and review the third-party asset notes before redistribution.
+For a separate deployment, use a fork or extract the release archive into your own repository. The archive omits third-party artwork. Review [media](ASSETS.md) and [data](DATA.md) before publishing. Keep tokens out of remote URLs.
 
 ## 2. Import Into Vercel
 
@@ -60,19 +58,10 @@ Never prefix secrets with `NEXT_PUBLIC_`. Do not upload `.env.local`. An OpenAI 
 - Open `/api/data-status`: inspect `standings.status`, `fetchedAt`, and configuration booleans. The response intentionally contains no credential values.
 - Open `/api/live-timing`: a historical session should say `Historical`, not `Live`. Confirm the capture timestamp if a saved snapshot is used.
 - An HTTP 200 confirms that the route works, not that the upstream data is fresh. Check the returned status and source.
-- Confirm all three supplemental portraits load and there are no image 404s.
+- Confirm the driver grid and team profiles display photos or the built-in illustrations without broken images.
 - Check Vercel function logs for timeouts, rate limits, or provider authentication errors.
 
 Vercel's Node runtime does not use Cloudflare's Cache API. Request caching and provider backoff here are process-local; new instances may make new provider requests. The dated snapshot keeps unavailable public feeds from being misrepresented as live data.
-
-## 5. Portfolio Checklist
-
-- Add the Vercel URL in GitHub's About > Website field.
-- Add a short description and topics such as `nextjs`, `typescript`, `formula-1`, and `sports-data`.
-- Add screenshots from the deployed app without private browser/account information.
-- Pin the repository through Your profile > Customize your pins.
-- Keep the API limitations, fan-project disclaimer, and third-party image credits visible.
-- Choose an appropriate code license only after reviewing what you own. Do not apply it to third-party logos or photos.
 
 ## Official References
 

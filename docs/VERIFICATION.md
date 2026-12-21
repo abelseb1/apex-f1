@@ -1,4 +1,12 @@
-# Local Verification
+# Verification history
+
+## Version 0.2.0 · 2026-12-21
+
+With Node.js 24.16.0, the offline suite passed 41 checks including corrected lap records, missing artwork and incomplete snapshots. The separate provider run returned 506 classified entries through round 23, and 22 rows for the United Arab Emirates race. That timing session was historical. No subscription or live-session access was tested.
+
+Run the [contributor checks](../CONTRIBUTING.md) to verify a fresh checkout. To repeat the optional network test, set `API_SMOKE=1` before running `npm test`. It expects a completed session, available race results and reachable upstream services.
+
+## Version 0.1.0
 
 Checked on 2026-11-09 using Node.js 24.16.0. These checks apply to the standalone copy, not a Vercel deployment.
 

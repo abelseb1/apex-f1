@@ -1,6 +1,10 @@
 {
   "name": "apex-f1",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "description": "Formula 1 race centre and standalone OpenF1 lap summaries",
+  "type": "module",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/abelseb1/apex-f1.git" },
   "private": true,
   "engines": {
     "node": "24.x"

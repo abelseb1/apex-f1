@@ -1,16 +1,28 @@
 # Apex F1
 
-[Live demo](https://apex-f1-puce.vercel.app) | [Source](https://github.com/abelseb1/apex-f1) | [Build checks](https://github.com/abelseb1/apex-f1/actions)
+[Race centre](https://apex-f1-puce.vercel.app) · [Releases](https://github.com/abelseb1/apex-f1/releases) · [Build checks](https://github.com/abelseb1/apex-f1/actions/workflows/ci.yml) · [Report a problem](https://github.com/abelseb1/apex-f1/issues/new/choose)
 
-A responsive Formula 1 race centre built with Next.js, React and TypeScript. Explore the calendar, championship standings, driver and constructor profiles, qualifying results, and session timing in one application.
+Follow a Formula 1 season in one place. Compare championship standings, look up a driver's recent results, or inspect sector times from the latest available session. If a feed goes offline, the race centre labels saved data and shows when it was captured.
 
-This standalone version runs on standard Node.js and is hosted on Vercel. It has no ChatGPT Sites account, deployment, or authentication dependency.
+## Work with lap times
+
+You can use the [OpenF1 parser](lib/api/openf1Laps.ts) on its own. It takes the lap records for one session and finds each driver's latest and fastest timed laps, accounting for corrections and unfinished laps.
+
+Try it offline with Node.js 24, without installing any packages.
+
+```sh
+git clone https://github.com/abelseb1/apex-f1.git
+cd apex-f1
+node examples/laps.mjs
+```
+
+In the sample, driver 7 has a best time of **1:21.360** on lap 1 and a last time of **1:22.501** on lap 2. [Run it on your own JSON or import it into TypeScript](docs/OPENF1_LAPS.md).
 
 ## Features
 
 - Race calendar and weekend session schedules.
 - Championship tables and season statistics calculated from paginated results.
-- Driver and constructor pages with team imagery and responsive portrait cards.
+- Driver and constructor pages with responsive cards and built-in illustrations.
 - Timing table with laps, sectors, tyres, pit stops, race-control messages, and retired/non-starting entries when the provider supplies them.
 - Explicit live, historical, delayed, and unavailable states, with source timestamps.
 - Optional news integration with attribution rather than fabricated headlines.
@@ -19,16 +31,18 @@ This standalone version runs on standard Node.js and is hosted on Vercel. It has
 
 Next.js 16 App Router, React 19, TypeScript, Tailwind CSS, Recharts, Lucide, Zod, and Vitest. Public data integrations use Jolpica and OpenF1. No database is required for the default setup.
 
-## Local Development
+## Run the web app
 
-Use Node.js 24 and npm. The committed lockfile makes installs reproducible.
+From the project directory, start the development server and open [localhost:3000](http://localhost:3000).
+
+Use Node.js 24 and npm. The committed lockfile makes installs reproducible. Set `APEX_ARTWORK=off` before starting or building to preview the illustrated version.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. API credentials are optional for the initial launch. To configure them locally, create `.env.local` using `.env.example` as a reference; never commit the populated file.
+API credentials are optional for the initial launch. For protected feeds, copy `.env.example` to `.env.local` and set the values locally. Keep that file out of Git.
 
 | Command | Purpose |
 | --- | --- |
@@ -39,13 +53,13 @@ Open http://localhost:3000. API credentials are optional for the initial launch.
 | `npm run lint` | ESLint CLI with the Next.js flat configuration |
 | `npm run data:refresh` | Refresh the bundled verified historical snapshot |
 
-GitHub Actions runs tests, type checking, and the production build on pushes and pull requests. Real-provider smoke tests are opt-in: set `API_SMOKE=1` before running `npm test`.
+GitHub Actions runs the offline example, tests, lint, type checking and the production build on pushes and pull requests. Real-provider smoke tests are opt-in: set `API_SMOKE=1` before running `npm test`.
 
 ## Deploy
 
 Follow [the GitHub and Vercel guide](docs/DEPLOYMENT.md). `vercel.json` selects Next.js, `npm ci`, and `npm run build`; `package.json` pins the Node.js major to 24. No Worker adapter or static export is needed.
 
-The live demo is deployed from this repository's `main` branch. Updates pushed to `main` trigger a new Vercel production build; pull requests can receive preview deployments. See [verification notes](docs/VERIFICATION.md) for the checks performed.
+The live demo uses this repository's `main` branch. Updates pushed to `main` trigger a new Vercel production build. Pull requests can receive preview deployments. See [verification notes](docs/VERIFICATION.md) for the checks performed.
 
 ## Architecture
 
@@ -54,7 +68,8 @@ app/             Server-rendered pages and API routes
 components/      Shared navigation, cards, tables, charts, and states
 lib/api/         Provider clients, adapters, types, and request caching
 lib/ui/          Team colors and presentation helpers
-public/          Driver, team, flag, and branding assets
+examples/        Offline OpenF1 lap analysis with synthetic data
+public/          Track graphic and optional third-party assets
 scripts/         Verified public-data snapshot refresh
 tests/           Adapter, outage, pagination, and deployment regression tests
 docs/            Deployment, security, and asset notes
@@ -70,8 +85,14 @@ Server components fetch normalized provider data. The client timing board polls 
 - The UI's visual catalog is tailored to the 2026 season. Provider fields can be incomplete; unavailable values are not invented.
 - News remains empty until a compatible provider is configured. Moving to Vercel does not remove provider rate limits or grant live-data access.
 
-## Attribution And Security
+## Contribute
 
-This is an unofficial fan project, not affiliated with Formula 1 or its teams. Third-party photos, logos, and trademarks are not covered by an implied open-source license. Review [asset and rights notes](docs/ASSETS.md) before publishing or redistributing them.
+A reproducible report helps track down discrepancies between a saved session and the provider's latest records. Include the race, session, lap and source timestamp when possible. See the [contribution guide](CONTRIBUTING.md), [security policy](SECURITY.md) and [changelog](CHANGELOG.md).
 
-See [SECURITY.md](SECURITY.md) for credential handling. No repository-wide license has been assigned; choose one for code you have the rights to license, without including third-party assets in that grant.
+## License and attribution
+
+The original code, documentation, SVG illustrations and synthetic example are available under the [MIT license](LICENSE). Third-party photos, logos, trademarks, race data and dependencies retain their own terms.
+
+The source archive omits the optional photos and logos. Full Git clones include the existing artwork. See [media credits](docs/ASSETS.md) before reusing any files and [data terms](docs/DATA.md) for Jolpica and OpenF1. Jolpica data is [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+Apex F1 is an unofficial fan project, independent of Formula 1 and its teams.

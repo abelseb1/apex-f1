@@ -1,0 +1,40 @@
+name: Bug or incorrect race data
+description: Report a broken page, a timing problem or an unexpected result.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports are public. Remove credentials, cookies and personal information from text and screenshots. For security concerns, follow [SECURITY.md](https://github.com/abelseb1/apex-f1/blob/main/SECURITY.md).
+  - type: input
+    id: page
+    attributes:
+      label: Affected page or API route
+      description: Give a public URL or just the path for a private deployment.
+      placeholder: /live-timing
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened and how can we reproduce it?
+      description: Include the steps, what you saw, and any relevant browser or device details.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      description: For a disputed result, link to a public source for the correct value if possible.
+    validations:
+      required: true
+  - type: input
+    id: session
+    attributes:
+      label: Race and session
+      description: For data problems, include season, Grand Prix, session and any relevant driver, team or lap.
+      placeholder: 2026 Brazil GP, race, lap 12
+  - type: textarea
+    id: freshness
+    attributes:
+      label: Data source, status and timestamp
+      description: Record the status and time shown before refreshing. Include the time zone. If available, copy only the relevant fields from /api/data-status or /api/live-timing.
